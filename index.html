@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cross-Object Hand Adaptation for Demonstration Augmentation in Dexterous Manipulation</title>
+  <meta name="description" content="Adapting a teleoperated dexterous-hand demonstration to objects of different geometry and augmenting it in a 3D Gaussian Splatting digital twin. IEEE RA-L 2026.">
+  <meta name="keywords" content="robotics, dexterous manipulation, learning from demonstration, data augmentation, retargeting, residual reinforcement learning, 3D Gaussian Splatting, RA-L">
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="Cross-Object Hand Adaptation for Demonstration Augmentation in Dexterous Manipulation">
+  <meta property="og:description" content="Cross-object hand adaptation for demonstration augmentation in dexterous manipulation. IEEE RA-L 2026.">
+  <meta property="og:image" content="static/images/fig1.jpg">
+  <meta property="og:type" content="website">
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro|Roboto+Mono" rel="stylesheet">
+
+  <!-- Bulma + FontAwesome (Nerfies-style stack) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
+
+  <!-- Custom -->
+  <link rel="stylesheet" href="static/css/style.css">
+
+  <!-- Scroll-reveal animation -->
+  <style>
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition:
+        opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1),
+        transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: opacity, transform;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .reveal { opacity: 1; transform: none; transition: none; }
+    }
+  </style>
+  <noscript><style> .reveal { opacity: 1; transform: none; } </style></noscript>
+</head>
+<body>
+
+<!-- ==================== HERO ==================== -->
+<section class="hero reveal">
+  <div class="hero-body">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered">
+        <div class="column has-text-centered">
+
+          <p class="venue-badge">IEEE Robotics and Automation Letters (RA-L) 2026</p>
+
+          <h1 class="title is-2 publication-title">
+            Cross-Object Hand Adaptation<br>
+            for Demonstration Augmentation in Dexterous Manipulation
+          </h1>
+
+          <div class="is-size-5 publication-authors">
+            <span class="author-block"><a href="https://jaycho01.github.io/" target="_blank" rel="noopener noreferrer">Junhyeon Cho</a><sup>*</sup>,</span>
+            <span class="author-block"><a href="https://seongdrgn.github.io/" target="_blank" rel="noopener noreferrer">Seongyong Kim</a><sup>*</sup>,</span>
+            <span class="author-block"><a href="http://irobot.dgu.edu/wordpress/" target="_blank" rel="noopener noreferrer">Soo-Chul Lim</a><sup>&dagger;</sup></span>
+          </div>
+
+          <div class="is-size-6 publication-affiliations">
+            <span class="affiliation">
+              Dongguk University
+            </span>
+            <br>
+            <span class="corresponding">
+              <sup>*</sup>Equal contribution &nbsp; <sup>&dagger;</sup>Corresponding author
+            </span>
+          </div>
+
+          <!-- Buttons -->
+          <div class="publication-links">
+            <span class="link-block">
+              <span class="button is-normal is-rounded is-dark" disabled title="Coming soon">
+                <span class="icon"><i class="fas fa-file-pdf"></i></span>
+                <span>Paper (coming soon)</span>
+              </span>
+            </span>
+            <span class="link-block">
+              <span class="button is-normal is-rounded is-dark" disabled title="Coming soon">
+                <span class="icon"><i class="fab fa-github"></i></span>
+                <span>Code (coming soon)</span>
+              </span>
+            </span>
+            <span class="link-block">
+              <span class="button is-normal is-rounded is-dark" disabled title="Coming soon">
+                <span class="icon"><i class="fab fa-youtube"></i></span>
+                <span>Video (coming soon)</span>
+              </span>
+            </span>
+            <span class="link-block">
+              <a href="#bibtex" class="external-link button is-normal is-rounded is-dark">
+                <span class="icon"><i class="fas fa-quote-left"></i></span>
+                <span>BibTeX</span>
+              </a>
+            </span>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== TEASER ==================== -->
+<section class="hero teaser reveal">
+  <div class="container is-max-desktop">
+    <div class="hero-body">
+      <img src="static/images/fig1.jpg" alt="Overview of the pipeline" class="teaser-img">
+      <h2 class="subtitle has-text-centered">
+        Our pipeline adapts a source demonstration to novel objects and augments it into large-scale
+        training data. A diffusion policy trained on the resulting data transfers zero-shot to a real robot.
+      </h2>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== ABSTRACT ==================== -->
+<section class="section reveal">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3">Abstract</h2>
+        <div class="content has-text-justified">
+          <p>
+            While dexterous manipulation of objects with diverse geometry requires large-scale
+            demonstration data, collecting such data through human teleoperation demands substantial
+            time and cost. Prior methods augment a small number of demonstrations with SE(3)
+            transformations, but they replay the source hand trajectory and therefore fail to form a
+            stable grasp when the target geometry deviates from the source.
+          </p>
+          <p>
+            Instead, we propose a method that adapts a teleoperated demonstration to objects of
+            different geometry. For this adaptation, cross-object retargeting searches for finger
+            configurations suited to the new object, and hand-local residual reinforcement learning
+            stabilizes the resulting trajectory. The adapted demonstrations are augmented through
+            SE(3) transformations in a 3D Gaussian Splatting digital twin, yielding training data
+            with photorealistic images aligned with the real environment.
+          </p>
+          <p>
+            We validate the augmented data by training policies on four manipulation tasks across
+            multiple robot platforms and dexterous hands. In simulation, the policies achieve an
+            average success rate of 74.9%, more than twice that of the prior methods that replay the
+            source hand trajectory. Trained entirely in simulation, the policies transfer zero-shot
+            to a real robot, achieving 63.3% and 54.4% on PickPlace and Handover, respectively.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== METHOD ==================== -->
+<section class="section reveal" id="method">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 has-text-centered">Method</h2>
+
+    <h3 class="title is-5">Cross-Object Retargeting and Hand-Local Residual Reinforcement Learning</h3>
+    <figure class="figure has-text-centered">
+      <img src="static/images/fig2.jpg" alt="Method overview" class="method-img">
+      <figcaption>
+        From the source demonstration <span class="math">&tau;<sup>src</sup></span>, cross-object retargeting (a&ndash;c) computes a per-finger <span class="math">&Delta;q</span> to produce the retargeting trajectory <span class="math">&tau;<sup>ret</sup></span>. Hand-local residual reinforcement learning (d, e) then refines <span class="math">&tau;<sup>ret</sup></span> into the adapted demonstration <span class="math">&tau;<sup>tgt</sup></span>, which we augment into diverse trajectories and realistic images (f).
+      </figcaption>
+    </figure>
+
+    <h3 class="title is-5">Tasks and Target Objects</h3>
+    <figure class="figure has-text-centered">
+      <img src="static/images/fig3.jpg" alt="Tasks and target objects" class="method-img">
+      <figcaption>
+        We consider four manipulation tasks performed by three embodiments of a robot and dexterous hand. Below each task, we show the target objects for trajectory augmentation, grouped into Easy, Medium, and Hard difficulty by their geometric gap from the source object. In each task, the object starts in the blue region and is moved to the red region to complete the task.
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ==================== SIMULATION RESULTS ==================== -->
+<section class="section reveal" id="results-sim">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 has-text-centered">Simulation Results</h2>
+
+    <figure class="figure has-text-centered">
+      <img src="static/images/fig4.jpg" alt="Interaction with the target object" class="method-img">
+      <figcaption>
+        Interaction with the target object during (a) Handover and (b) PeginHole. From left to right, we apply the source trajectory <span class="math">&tau;<sup>src</sup></span>, the retargeting trajectory <span class="math">&tau;<sup>ret</sup></span>, and the adapted trajectory <span class="math">&tau;<sup>tgt</sup></span>.
+      </figcaption>
+    </figure>
+
+    <h3 class="title is-5">Diffusion Policy Success Rate in Simulation (%)</h3>
+    <div class="table-container">
+      <table class="table is-bordered is-striped is-narrow is-hoverable is-fullwidth has-text-centered">
+        <thead>
+          <tr><th>Task</th><th>Difficulty</th><th>DexMimicGen</th><th>w/o Residual</th><th>Ours</th></tr>
+        </thead>
+        <tbody>
+          <tr><td rowspan="3">PickPlace</td><td>Easy</td><td>97.0 &plusmn; 0.8</td><td>95.7 &plusmn; 1.9</td><td style="background-color: #fff8e1;"><strong>99.3 &plusmn; 0.5</strong></td></tr>
+          <tr><td>Medium</td><td>0.3 &plusmn; 0.5</td><td>85.7 &plusmn; 0.9</td><td style="background-color: #fff8e1;"><strong>86.3 &plusmn; 1.2</strong></td></tr>
+          <tr><td>Hard</td><td>27.3 &plusmn; 5.7</td><td>70.0 &plusmn; 4.5</td><td style="background-color: #fff8e1;"><strong>85.3 &plusmn; 2.4</strong></td></tr>
+          <tr><td rowspan="3">Handover</td><td>Easy</td><td>68.7 &plusmn; 1.7</td><td>66.3 &plusmn; 1.7</td><td style="background-color: #fff8e1;"><strong>74.0 &plusmn; 3.3</strong></td></tr>
+          <tr><td>Medium</td><td>0.7 &plusmn; 0.9</td><td>53.3 &plusmn; 2.6</td><td style="background-color: #fff8e1;"><strong>64.3 &plusmn; 2.5</strong></td></tr>
+          <tr><td>Hard</td><td>1.3 &plusmn; 1.2</td><td>29.3 &plusmn; 1.2</td><td style="background-color: #fff8e1;"><strong>75.0 &plusmn; 4.2</strong></td></tr>
+          <tr><td rowspan="3">Sorting</td><td>Easy</td><td>62.7 &plusmn; 5.9</td><td><strong>88.7 &plusmn; 2.5</strong></td><td style="background-color: #fff8e1;">76.7 &plusmn; 3.3</td></tr>
+          <tr><td>Medium</td><td>14.7 &plusmn; 2.6</td><td>41.7 &plusmn; 3.7</td><td style="background-color: #fff8e1;"><strong>77.3 &plusmn; 2.1</strong></td></tr>
+          <tr><td>Hard</td><td>20.3 &plusmn; 1.7</td><td>13.0 &plusmn; 2.1</td><td style="background-color: #fff8e1;"><strong>28.3 &plusmn; 6.7</strong></td></tr>
+          <tr><td rowspan="3">PeginHole</td><td>Easy</td><td>68.3 &plusmn; 7.1</td><td><strong>74.0 &plusmn; 1.4</strong></td><td style="background-color: #fff8e1;"><strong>74.0 &plusmn; 0.8</strong></td></tr>
+          <tr><td>Medium</td><td>24.3 &plusmn; 3.3</td><td>59.7 &plusmn; 1.5</td><td style="background-color: #fff8e1;"><strong>86.0 &plusmn; 2.2</strong></td></tr>
+          <tr><td>Hard</td><td>0.0 &plusmn; 0.0</td><td>1.0 &plusmn; 0.0</td><td style="background-color: #fff8e1;"><strong>71.7 &plusmn; 1.9</strong></td></tr>
+          <tr><td colspan="2"><strong>Average</strong></td><td>32.1</td><td>56.5</td><td style="background-color: #fff8e1;"><strong>74.9</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="has-text-centered table-caption">
+      The results are the mean &plusmn; standard deviation over three seeds of 100 trials each. <strong>Bold</strong> = best.
+    </p>
+
+    <figure class="figure has-text-centered">
+      <img src="static/images/fig5.jpg" alt="Coverage and fidelity of the augmented data" class="method-img">
+      <figcaption>
+        Coverage and fidelity of the augmented data. (a) Initial object positions of successful demonstrations on PickPlace-Hard. (b) Distribution of the maximum orientation error from the source on Sorting-Medium.
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ==================== REAL-WORLD ==================== -->
+<section class="section reveal" id="results-real">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 has-text-centered">Real-World Experiments</h2>
+
+    <figure class="figure has-text-centered">
+      <img src="static/images/fig6.jpg" alt="Real-world rollouts" class="method-img">
+      <figcaption>
+        Real-world results of a policy trained on <span class="math">&tau;<sup>tgt</sup></span>-based augmented data. The policy performs (a) PickPlace-Hard and (b) Handover-Hard on the real robot.
+      </figcaption>
+    </figure>
+
+    <h3 class="title is-5">Diffusion Policy Success Rate in the Real World (%)</h3>
+    <div class="table-container">
+      <table class="table is-bordered is-striped is-narrow is-hoverable is-fullwidth has-text-centered">
+        <thead>
+          <tr><th>Task</th><th>DexMimicGen</th><th>w/o Residual</th><th>Ours</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>PickPlace-Hard</td><td>1.1</td><td>44.4</td><td style="background-color: #fff8e1;"><strong>63.3</strong></td></tr>
+          <tr><td>Handover-Hard</td><td>0.0</td><td>43.3</td><td style="background-color: #fff8e1;"><strong>54.4</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="has-text-centered table-caption">
+      The success rate of each task is measured over 90 trials. The policy is trained on image observations
+      rendered in the 3DGS digital twin and runs zero-shot on the real robot, without real-world demonstrations or fine-tuning.
+    </p>
+  </div>
+</section>
+
+<!-- ==================== BIBTEX ==================== -->
+<section class="section reveal" id="bibtex">
+  <div class="container is-max-desktop content">
+    <div class="is-flex is-align-items-center is-justify-content-space-between is-flex-wrap-wrap">
+      <h2 class="title is-3" style="margin-bottom: 0;">BibTeX</h2>
+
+      <div>
+        <button id="copy-bibtex-btn" type="button" class="button is-normal is-rounded is-dark">
+          <span class="icon"><i id="copy-bibtex-icon" class="fas fa-copy"></i></span>
+          <span id="copy-bibtex-label">Copy BibTeX</span>
+        </button>
+        <span id="copy-bibtex-status" class="is-size-7 has-text-grey" style="margin-left: 0.5rem;"></span>
+      </div>
+    </div>
+
+    <pre style="margin-top: 1rem;"><code id="bibtex-code">@article{cho2026crossobject,
+  title={Cross-Object Hand Adaptation for Demonstration Augmentation in Dexterous Manipulation},
+  author={Cho, Junhyeon and Kim, Seongyong and Lim, Soo-Chul},
+  journal={IEEE Robotics and Automation Letters},
+  year={2026},
+  publisher={IEEE}
+}</code></pre>
+  </div>
+</section>
+
+<!-- ==================== FOOTER ==================== -->
+<footer class="footer">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered">
+      <div class="column is-four-fifths has-text-centered">
+        <p>
+          <strong>Acknowledgments.</strong>
+          This work was supported by the National Research Foundation of Korea (NRF) grant funded by
+          the Korea government (MSIT) (RS-2025-00562981, RS-2025-25433409).
+        </p>
+        <p class="is-size-7" style="margin-top: 0.5em;">
+          Page template adapted from
+          <a href="https://github.com/nerfies/nerfies.github.io">Nerfies</a>
+          (Bulma CSS + Academicons).
+        </p>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- Scroll-reveal: fade/slide sections in as they enter the viewport -->
+<script>
+  (function () {
+    var nodes = document.querySelectorAll('.reveal');
+    if (!('IntersectionObserver' in window)) {
+      nodes.forEach(function (n) { n.classList.add('visible'); });
+      return;
+    }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0, rootMargin: '0px 0px -8% 0px' });
+    nodes.forEach(function (n) { io.observe(n); });
+  })();
+</script>
+
+<script>
+  (function () {
+    function setCopyStatus(success, message) {
+      var button = document.getElementById('copy-bibtex-btn');
+      var label = document.getElementById('copy-bibtex-label');
+      var icon = document.getElementById('copy-bibtex-icon');
+      var status = document.getElementById('copy-bibtex-status');
+
+      label.textContent = success ? 'Copied!' : 'Copy failed';
+      status.textContent = message;
+
+      button.classList.remove('is-dark', 'is-success', 'is-danger');
+      button.classList.add(success ? 'is-success' : 'is-danger');
+
+      icon.classList.remove('fa-copy', 'fa-check', 'fa-triangle-exclamation');
+      icon.classList.add(success ? 'fa-check' : 'fa-triangle-exclamation');
+
+      setTimeout(function () {
+        label.textContent = 'Copy BibTeX';
+        status.textContent = '';
+        button.classList.remove('is-success', 'is-danger');
+        button.classList.add('is-dark');
+
+        icon.classList.remove('fa-check', 'fa-triangle-exclamation');
+        icon.classList.add('fa-copy');
+      }, 1800);
+    }
+
+    async function copyToClipboard(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        return;
+      }
+
+      var textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.top = '-9999px';
+      textarea.style.left = '-9999px';
+
+      document.body.appendChild(textarea);
+      textarea.focus();
+      textarea.select();
+      textarea.setSelectionRange(0, textarea.value.length);
+
+      var successful = document.execCommand('copy');
+      document.body.removeChild(textarea);
+
+      if (!successful) {
+        throw new Error('Fallback copy failed');
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+      var button = document.getElementById('copy-bibtex-btn');
+      var code = document.getElementById('bibtex-code');
+
+      if (!button || !code) return;
+
+      button.addEventListener('click', async function () {
+        var bibtex = code.textContent.trim();
+
+        try {
+          await copyToClipboard(bibtex);
+          setCopyStatus(true, 'BibTeX copied to clipboard.');
+        } catch (error) {
+          setCopyStatus(false, 'Please select and copy the BibTeX manually.');
+        }
+      });
+    });
+  })();
+</script>
+
+</body>
+</html>
