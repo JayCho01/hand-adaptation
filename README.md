@@ -1,6 +1,6 @@
 # Cross-Object Hand Adaptation — Project Page
 
-Static project page for **Cross-Object Hand Adaptation for Demonstration Augmentation in Dexterous Manipulation** (IEEE RA-L 2026).
+Static project page for **Cross-Object Hand Adaptation for Demonstration Augmentation in Dexterous Manipulation** (IEEE RA-L 2027).
 
 https://jaycho01.github.io/hand-adaptation
 
